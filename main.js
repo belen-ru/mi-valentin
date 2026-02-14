@@ -32,6 +32,7 @@ let gameEnemies;
 let workEnemies;
 let aliens;
 
+
 let alienBullets;
 let iceBalls;
 
@@ -51,14 +52,55 @@ let restartKey;
 // ================= PRELOAD =================
 
 function preload() {
-  this.load.image('player', 'assets/player.png');
-  this.load.image('gameEnemy', 'assets/game.png');
-  this.load.image('workEnemy', 'assets/work.png');
-  this.load.image('alien', 'assets/alien.png');
+  //player
+  this.load.spritesheet('player', 'assets/player.png', {
+  frameWidth: 36,
+  frameHeight: 36
+});
+
+
+  // work
+this.load.spritesheet('workEnemy', 'assets/work.png', {
+  frameWidth: 32,
+  frameHeight: 32
+});
+
+// game
+this.load.spritesheet('gameEnemy', 'assets/game.png', {
+  frameWidth: 32,
+  frameHeight: 32
+});
+
+//alien
+this.load.spritesheet('alienEnemy', 'assets/alien.png', {
+  frameWidth: 32,
+  frameHeight: 32
+});
+
+//grabizo
+this.load.spritesheet('ice', 'assets/ice.png', {
+  frameWidth: 32,
+  frameHeight: 32
+});
+
+this.load.spritesheet('heart', 'assets/heart.png', {
+  frameWidth: 32,
+  frameHeight: 32
+});
+
+this.load.spritesheet('goalGirl', 'assets/you.png', {
+  frameWidth: 36,
+  frameHeight: 36
+});
+
+
+this.load.audio('bgMusic', 'assets/bg.mp3');
+
+  
   this.load.image('bullet', 'assets/bullet.png');
-  this.load.image('ice', 'assets/ice.png');
-  this.load.image('heart', 'assets/heart.png');
-  this.load.image('goalGirl', 'assets/you.png');
+  
+  
+  
   this.load.audio('loveMusic', 'assets/love.mp3');
   this.load.image('heartParticle', 'assets/heart.png');
 
@@ -83,26 +125,31 @@ function create() {
   this.cameras.main.setBounds(0, 0, 5000, 450);
 
   // Plataformas
-  const platforms = this.physics.add.staticGroup();
+const platforms = this.physics.add.staticGroup();
 
-  for (let i = 0; i < 5000; i += 800) {
-    platforms.create(i + 400, 430)
-      .setDisplaySize(800, 40)
-      .refreshBody();
-  }
+for (let i = 0; i < 5000; i += 800) {
 
-  platforms.create(900, 350);
-  platforms.create(1300, 300);
-  platforms.create(1700, 380);
-  platforms.create(2100, 250);
-  platforms.create(2600, 320);
-  platforms.create(3100, 280);
-  platforms.create(3600, 350);
-  platforms.create(4100, 300);
-  platforms.create(4600, 260);
+  let ground = this.add.rectangle(i + 400, 430, 800, 40, 0x27ae60);
+  this.physics.add.existing(ground, true); // true = estático
+  platforms.add(ground);
+
+}
+
+
+ platforms.create(900, 350).setTint(0xff8c00);
+platforms.create(1300, 300).setTint(0xff8c00);
+platforms.create(1700, 380).setTint(0xff8c00);
+platforms.create(2100, 250).setTint(0xff8c00);
+platforms.create(2600, 320).setTint(0xff8c00);
+platforms.create(3100, 280).setTint(0xff8c00);
+platforms.create(3600, 350).setTint(0xff8c00);
+platforms.create(4100, 300).setTint(0xff8c00);
+platforms.create(4600, 260).setTint(0xff8c00);
+
 
   // Player
   player = this.physics.add.sprite(100, 300, 'player');
+  player.setScale(3);
   player.setCollideWorldBounds(true);
   this.physics.add.collider(player, platforms);
 
@@ -113,36 +160,91 @@ function create() {
 
   // ================= ENEMIGOS =================
 
-  gameEnemies = this.physics.add.group();
-  [800, 1400, 2200, 3000, 3800].forEach(x => {
-    let enemy = gameEnemies.create(x, 380, 'gameEnemy');
-    enemy.setVelocityX(100);
-    enemy.setBounce(1);
-    enemy.setCollideWorldBounds(true);
-  });
+ 
 
   workEnemies = this.physics.add.group();
   [1200, 2000, 2800, 3600, 4400].forEach(x => {
     let enemy = workEnemies.create(x, 380, 'workEnemy');
+    enemy.setScale(3);
+   // Ajustar tamaño real del cuerpo (más pequeño que el sprite)
+enemy.body.setSize(20, 26);
+
+// Ajustar posición del body dentro del sprite
+enemy.body.setOffset(6, 5);
+    //enemy.body.setOffset(0, -8);
+
+
     enemy.hits = 2;
     enemy.setVelocityX(120);
     enemy.setBounce(1);
     enemy.setCollideWorldBounds(true);
+    enemy.anims.play('work', true);
+
   });
 
-  aliens = this.physics.add.group();
-  [1600, 2600, 3400, 4200].forEach(x => {
-    let alien = aliens.create(x, 380, 'alien');
-    alien.setCollideWorldBounds(true);
-  });
+  gameEnemies = this.physics.add.group();
+  [1500, 2500, 3500, 4500].forEach(x => {
+
+  let enemy = gameEnemies.create(x, 380, 'gameEnemy');
+
+  enemy.setScale(3);
+
+  enemy.body.setSize(20, 26);
+  enemy.body.setOffset(6, 5);
+
+  enemy.setVelocityX(-100);
+  enemy.setBounce(1);
+  enemy.setCollideWorldBounds(true);
+
+  enemy.hits = 1;
+
+  enemy.anims.play('game', true);
+});
+
+
+
+
+
+ aliens = this.physics.add.group();
+
+[1600, 2600, 3400, 4200].forEach(x => {
+
+  let alien = aliens.create(x, 380, 'alienEnemy');
+
+  alien.setScale(3);
+
+  alien.body.setSize(20, 26);
+  alien.body.setOffset(6, 5);
+
+  alien.setImmovable(true);
+  alien.body.allowGravity = false;
+  alien.setFlipX(true);
+
+
+  alien.anims.play('alien', true);
+});
+
 
   this.physics.add.collider(gameEnemies, platforms);
   this.physics.add.collider(workEnemies, platforms);
   this.physics.add.collider(aliens, platforms);
+  this.physics.add.collider(gameEnemies, platforms);
+  
+
+
+
 
   this.physics.add.overlap(player, gameEnemies, hitGameEnemy, null, this);
   this.physics.add.overlap(player, workEnemies, hitWorkEnemy, null, this);
   this.physics.add.overlap(player, aliens, hitAlien, null, this);
+
+  this.anims.create({
+  key: 'alien',
+  frames: this.anims.generateFrameNumbers('alienEnemy', { start: 0, end: 2 }),
+  frameRate: 6,
+  repeat: -1
+});
+
 
   // ================= BALAS =================
 
@@ -197,7 +299,17 @@ function create() {
 
   // ================= META =================
 
-  goalGirl = this.physics.add.sprite(4800, 380, 'goalGirl');
+goalGirl = this.physics.add.sprite(4800, 370, 'goalGirl');
+
+
+
+goalGirl.setScale(3); // 🔥 ESTA LÍNEA ES LA IMPORTANTE
+
+goalGirl.play('youIdle');
+
+goalGirl.body.setSize(24, 30);
+goalGirl.body.setOffset(6, 6);
+
   goalGirl.setImmovable(true);
   goalGirl.body.allowGravity = false;
 
@@ -206,10 +318,94 @@ function create() {
   // ================= VIDAS =================
 
   for (let i = 0; i < lives; i++) {
-    let heart = this.add.image(30 + i * 40, 30, 'heart');
+    let heart = this.add.sprite(30 + i * 40, 30, 'heart');
+  heart.play('heartBeat');
+
     heart.setScrollFactor(0);
     hearts.push(heart);
   }
+
+this.anims.create({
+  key: 'work',
+  frames: this.anims.generateFrameNumbers('workEnemy', {
+    start: 0,
+    end: 4
+  }),
+  frameRate: 12,
+  repeat: -1
+  
+});
+
+this.anims.create({
+  key: 'game',
+  frames: this.anims.generateFrameNumbers('gameEnemy', {
+    start: 0,
+    end: 3
+  }),
+  frameRate: 8,
+  repeat: -1
+});
+
+this.anims.create({
+  key: 'playerWalk',
+  frames: this.anims.generateFrameNumbers('player', {
+    start: 0,
+    end: 4
+  }),
+  frameRate: 10,
+  repeat: -1
+});
+
+this.anims.create({
+  key: 'playerIdle',
+  frames: [{ key: 'player', frame: 0 }],
+  frameRate: 1
+});
+
+this.anims.create({
+  key: 'iceSpin',
+  frames: this.anims.generateFrameNumbers('ice', {
+    start: 0,
+    end: 1
+  }),
+  frameRate: 4,
+  repeat: -1
+});
+
+this.anims.create({
+  key: 'heartBeat',
+  frames: this.anims.generateFrameNumbers('heart', {
+    start: 0,
+    end: 2
+  }),
+  frameRate: 4,
+  repeat: -1
+});
+
+this.anims.create({
+  key: 'youIdle',
+  frames: this.anims.generateFrameNumbers('goalGirl', {
+    start: 0,
+    end: 1
+  }),
+  frameRate: 3,
+  repeat: -1
+});
+
+
+this.bgMusic = this.sound.add('bgMusic', {
+  loop: true,
+  volume: 0.5
+});
+
+this.bgMusic.play();
+
+
+
+
+
+
+
 }
 
 // ================= UPDATE =================
@@ -225,15 +421,32 @@ function update() {
 
   if (stunned) return;
 
-  if (cursors.left.isDown) {
-    player.setVelocityX(-speed);
-    player.setFlipX(true);
-  } else if (cursors.right.isDown) {
-    player.setVelocityX(speed);
-    player.setFlipX(false);
-  } else {
-    player.setVelocityX(0);
+//moviemiento
+if (cursors.left.isDown) {
+  player.setVelocityX(-speed);
+  player.setScale(-3, 3); // ← escala negativa para voltear
+
+  if (player.anims.currentAnim?.key !== 'playerWalk') {
+    player.anims.play('playerWalk');
   }
+
+} else if (cursors.right.isDown) {
+  player.setVelocityX(speed);
+  player.setScale(3, 3); // ← normal
+
+  if (player.anims.currentAnim?.key !== 'playerWalk') {
+    player.anims.play('playerWalk');
+  }
+
+} else {
+  player.setVelocityX(0);
+
+  if (player.anims.currentAnim?.key !== 'playerIdle') {
+    player.anims.play('playerIdle');
+  }
+}
+
+
 
  // Resetear saltos cuando toca el suelo
 if (player.body.touching.down) {
@@ -249,6 +462,25 @@ if (Phaser.Input.Keyboard.JustDown(cursors.up) && jumpCount < maxJumps) {
   if (cursors.down.isDown && !player.body.touching.down) {
     player.setVelocityY(fastFallSpeed);
   }
+
+  workEnemies.children.iterate(enemy => {
+  if (enemy.body.velocity.x > 0) {
+    enemy.setFlipX(false);
+  } else if (enemy.body.velocity.x < 0) {
+    enemy.setFlipX(true);
+  }
+});
+
+gameEnemies.children.iterate(enemy => {
+  if (!enemy.active) return;
+
+  if (enemy.body.velocity.x > 0) {
+    enemy.setFlipX(false);
+  } else if (enemy.body.velocity.x < 0) {
+    enemy.setFlipX(true);
+  }
+});
+
 }
 
 // ================= FUNCIONES =================
@@ -257,12 +489,24 @@ function loseLife() {
   if (isGameOver) return;
 
   lives--;
-  hearts[lives].setVisible(false);
+
+  currentScene.tweens.add({
+    targets: hearts[lives],
+    scale: 1.5,
+    alpha: 0,
+    duration: 300,
+    onComplete: () => {
+      hearts[lives].setVisible(false);
+      hearts[lives].setScale(1);
+      hearts[lives].setAlpha(1);
+    }
+  });
 
   if (lives <= 0) {
     gameOver();
   }
 }
+
 
 function gameOver() {
   isGameOver = true;
@@ -272,7 +516,7 @@ function gameOver() {
   currentScene.add.text(
     currentScene.cameras.main.scrollX + 400,
     200,
-    'GAME OVER 💔',
+    'INTENTALO OTRA VEZ💔',
     { fontSize: '40px', fill: '#ff4d6d' }
   ).setOrigin(0.5);
 
@@ -313,6 +557,9 @@ function hitWorkEnemy(player, enemy) {
   }
 }
 
+
+
+
 function hitAlien(player, enemy) {
   if (player.body.velocity.y > 0 && player.y < enemy.y) {
     enemy.disableBody(true, true);
@@ -335,6 +582,20 @@ function hitIceBall(player, ball) {
 }
 
 function reachGoal(player, goal) {
+
+  // Detener música normal
+if (currentScene.bgMusic) {
+  currentScene.bgMusic.stop();
+}
+
+// Reproducir música final
+currentScene.loveMusic = currentScene.sound.add('loveMusic', {
+  loop: false,
+  volume: 0.6
+});
+
+currentScene.loveMusic.play();
+
 
   if (hasWon || isGameOver) return;
 
@@ -368,13 +629,17 @@ function reachGoal(player, goal) {
       const midX = (player.x + goal.x) / 2;
       const midY = (player.y + goal.y) / 2;
 
-      // 🎥 Mover cámara al centro
-      cam.pan(midX, midY, 1000, 'Power2');
+      // Cuando termine el zoom, centrar EXACTAMENTE
+currentScene.time.delayedCall(1500, () => {
+  cam.centerOn(midX, midY);
+});
 
-      // 🎥 Luego hacer zoom
-      currentScene.time.delayedCall(1000, () => {
-        cam.zoomTo(1.5, 1500);
-      });
+
+      // 🎥 Mover cámara al centro
+    // Primero zoom
+cam.zoomTo(1.5, 1500);
+
+
 
       // 💗 Partículas
       currentScene.add.particles(
@@ -399,15 +664,18 @@ function reachGoal(player, goal) {
         let message = currentScene.add.text(
           centerX,
           cam.height + 100,
-          'Lo lograste 💖\nNada me detiene de llegar a ti.\nFeliz San Valentín 💋',
+          'Llegaste💖\n.\nFeliz San Valentín mi corazón.\nTe amo.',
           {
             fontSize: '28px',
-            fill: '#ff4d88',
+            fill: '#FF2A00',
             align: 'center'
           }
+
         ).setOrigin(0.5);
 
+
         message.setScrollFactor(0);
+        
 
         currentScene.tweens.add({
           targets: message,
@@ -418,21 +686,25 @@ function reachGoal(player, goal) {
 
         currentScene.time.delayedCall(1500, () => {
 
-          let restartButton = currentScene.add.text(
-            centerX,
-            centerY + 60,
-            'Jugar otra vez 💖',
-            {
-              fontSize: '22px',
-              fill: '#d63384',
-              backgroundColor: '#ffffff',
-              padding: { x: 15, y: 8 }
-            }
-          ).setOrigin(0.5);
+        let restartButton = currentScene.add.text(
+  cam.width - 20,
+  cam.height - 20,
+  'Jugar otra vez 💖',
+  {
+    fontSize: '22px',
+    fill: '#d63384',
+    backgroundColor: '#ffffff',
+    padding: { x: 15, y: 8 }
+  }
+);
 
-          restartButton.setScrollFactor(0);
-          restartButton.setAlpha(0);
-          restartButton.setInteractive();
+restartButton.setOrigin(1, 1); // esquina inferior derecha
+restartButton.setScrollFactor(0); // fijo en pantalla
+restartButton.setAlpha(0);
+restartButton.setInteractive();
+
+
+          //
 
           currentScene.tweens.add({
             targets: restartButton,
@@ -450,6 +722,8 @@ function reachGoal(player, goal) {
 
     }
   });
+
+  
 
 }
 
@@ -472,6 +746,8 @@ function spawnIceBalanced() {
   while (Math.abs(x - player.x) < 80);
 
   let ball = iceBalls.create(x, 0, 'ice');
+  ball.anims.play('iceSpin', true);
+
   //ball.setVelocityY(380);
   ball.setVelocityY(Phaser.Math.Between(250, 320));
 
@@ -484,4 +760,3 @@ function spawnIceBalanced() {
  // }
 
 }
-
